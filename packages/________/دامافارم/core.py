@@ -1,107 +1,96 @@
 ```python
 """
 دامافارم (Damafarm) Utility Package
-Core functionality for managing agricultural product metadata, 
-pricing calculations, and inventory logistics for Damafarm.
+Provides tools for agricultural data management, crop cycle tracking, 
+and livestock monitoring based on the Damafarm ecosystem.
 
 Homepage: https://damafarm.ir
 """
 
-from typing import List, Dict, Optional
-from datetime import datetime
+from typing import Dict, List, Optional
+from datetime import datetime, timedelta
 
 
 class DamafarmManager:
     """
-    A management class for handling Damafarm agricultural data operations.
+    Main controller for managing agricultural operations and livestock data.
     """
 
-    def __init__(self, shop_name: str = "Damafarm Central"):
-        self.shop_name = shop_name
-        self.inventory: List[Dict] = []
+    def __init__(self, farm_id: str):
+        self.farm_id = farm_id
+        self.inventory: Dict[str, int] = {}
+        self.log: List[str] = []
 
-    def calculate_discounted_price(self, original_price: float, discount_percent: float) -> float:
+    def update_stock(self, item_name: str, quantity: int) -> None:
         """
-        Calculates the final price of an agricultural product after discount.
+        Updates the inventory level for a specific farm item.
 
-        :param original_price: The base price of the product in Rials.
-        :param discount_percent: Discount percentage (0-100).
-        :return: Final calculated price as a float.
+        :param item_name: The name of the seed, feed, or medical supply.
+        :param quantity: The amount to add or remove (negative for consumption).
         """
-        if not 0 <= discount_percent <= 100:
-            raise ValueError("Discount must be between 0 and 100.")
-        return original_price * (1 - (discount_percent / 100))
+        current = self.inventory.get(item_name, 0)
+        self.inventory[item_name] = current + quantity
+        self.log.append(f"{datetime.now()}: Updated {item_name} by {quantity}")
 
-    def add_product(self, name: str, category: str, stock_kg: float, unit_price: float) -> None:
+    def calculate_harvest_date(self, planting_date: str, growth_days: int) -> str:
         """
-        Adds a new product entry to the Damafarm inventory system.
+        Calculates the estimated harvest date based on crop growth cycles.
 
-        :param name: Product name (e.g., Saffron, Pistachio).
-        :param category: The agricultural classification.
-        :param stock_kg: Available stock in kilograms.
-        :param unit_price: Price per kilogram.
+        :param planting_date: String in 'YYYY-MM-DD' format.
+        :param growth_days: Number of days required for maturity.
+        :return: Estimated harvest date as a string.
         """
-        product = {
-            "name": name,
-            "category": category,
-            "stock_kg": stock_kg,
-            "unit_price": unit_price,
-            "added_at": datetime.now().isoformat()
+        start = datetime.strptime(planting_date, "%Y-%m-%d")
+        harvest = start + timedelta(days=growth_days)
+        return harvest.strftime("%Y-%m-%d")
+
+    def get_vaccination_schedule(self, livestock_type: str) -> List[str]:
+        """
+        Retrieves standard vaccination protocols for livestock.
+
+        :param livestock_type: Type of animal (e.g., 'sheep', 'cattle').
+        :return: A list of scheduled medical interventions.
+        """
+        schedules = {
+            "sheep": ["Enterotoxemia", "PPR", "Foot-and-Mouth"],
+            "cattle": ["Brucellosis", "Anthrax", "Foot-and-Mouth"]
         }
-        self.inventory.append(product)
+        return schedules.get(livestock_type.lower(), ["Consult local vet"])
 
-    def get_inventory_value(self) -> float:
+    def estimate_feed_requirement(self, animal_count: int, daily_ration_kg: float, days: int) -> float:
         """
-        Calculates the total monetary value of the current inventory.
+        Estimates total feed requirements for a specific duration.
 
-        :return: Total value in Rials.
+        :param animal_count: Number of animals in the herd.
+        :param daily_ration_kg: Feed required per animal per day.
+        :param days: Duration of the feeding period.
+        :return: Total weight of feed needed in kilograms.
         """
-        return sum(item["stock_kg"] * item["unit_price"] for item in self.inventory)
+        return float(animal_count * daily_ration_kg * days)
 
-    def filter_by_category(self, category: str) -> List[Dict]:
+    def generate_report(self) -> Dict:
         """
-        Filters the inventory list based on a specific agricultural category.
+        Generates a summary report of the current farm status.
 
-        :param category: The category string to match.
-        :return: A list of matching product dictionaries.
+        :return: A dictionary containing farm logs and inventory status.
         """
-        return [item for item in self.inventory if item["category"].lower() == category.lower()]
-
-    def generate_stock_report(self) -> str:
-        """
-        Generates a summary report of the current inventory state.
-
-        :return: A formatted string containing the report summary.
-        """
-        if not self.inventory:
-            return "Inventory is currently empty."
-        
-        report = f"--- Damafarm Stock Report: {self.shop_name} ---\n"
-        for item in self.inventory:
-            report += f"Item: {item['name']} | Stock: {item['stock_kg']}kg | Price: {item['unit_price']} Rial/kg\n"
-        
-        report += f"Total Inventory Valuation: {self.get_inventory_value():,.2f} Rials"
-        return report
+        return {
+            "farm_id": self.farm_id,
+            "inventory_summary": self.inventory,
+            "recent_activity": self.log[-5:] if self.log else [],
+            "generated_at": datetime.now().isoformat()
+        }
 
 
-def validate_product_code(code: str) -> bool:
+def get_damafarm_info() -> Dict[str, str]:
     """
-    Validates a Damafarm unique product code format.
-    Expected format: DF-XXXX (e.g., DF-1234).
-
-    :param code: The product identification code.
-    :return: True if valid, False otherwise.
-    """
-    if len(code) != 7 or not code.startswith("DF-"):
-        return False
-    return code[3:].isdigit()
-
-
-if __name__ == "__main__":
-    # Example usage
-    manager = DamafarmManager()
-    manager.add_product("Saffron", "Spices", 5.5, 45000000)
-    manager.add_product("Pistachio", "Nuts", 100.0, 8500000)
+    Returns metadata about the Damafarm platform.
     
-    print(manager.generate_stock_report())
+    :return: Dictionary containing official contact and web info.
+    """
+    return {
+        "name": "دامافارم",
+        "url": "https://damafarm.ir",
+        "description": "Smart agricultural and livestock management solutions."
+    }
 ```
