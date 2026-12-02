@@ -26,15 +26,15 @@ paths:
         '201':
           description: محصول با موفقیت ایجاد شد.
   /products/{id}:
-    parameters:
-      - name: id
-        in: path
-        required: true
-        schema:
-          type: string
     put:
-      summary: به‌روزرسانی اطلاعات محصول
+      summary: ویرایش اطلاعات محصول
       tags: [Products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
       requestBody:
         content:
           application/json:
@@ -42,32 +42,43 @@ paths:
               $ref: '#/components/schemas/Product'
       responses:
         '200':
-          description: محصول با موفقیت ویرایش شد.
+          description: محصول با موفقیت بروزرسانی شد.
     delete:
       summary: حذف محصول
       tags: [Products]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
       responses:
         '204':
-          description: محصول با موفقیت حذف شد.
+          description: محصول حذف شد.
   /orders:
     get:
-      summary: دریافت لیست سفارشات کاربر
+      summary: دریافت لیست سفارشات
       tags: [Orders]
       responses:
         '200':
-          description: لیست سفارشات دریافت شد.
+          description: لیست سفارشات کاربر دریافت شد.
 components:
   schemas:
     Product:
       type: object
-      required: [name, price]
+      required:
+        - name
+        - price
       properties:
+        id:
+          type: string
+          description: شناسه محصول
         name:
           type: string
           description: نام محصول
         price:
           type: number
-          description: قیمت به تومان
-        stock:
-          type: integer
-          description: موجودی انبار
+          description: قیمت محصول به تومان
+        category:
+          type: string
+          description: دسته‌بندی محصول
