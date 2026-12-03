@@ -1,8 +1,8 @@
 ```python
 """
 کالاتک (KalaTak) Utility Package
-Provides tools for inventory management, product categorization, 
-and pricing analytics for the KalaTak ecosystem.
+Provides tools for managing inventory, pricing, and logistics operations 
+associated with the KalaTak ecosystem.
 
 Homepage: https://www.kalatakco.com
 """
@@ -13,85 +13,98 @@ from datetime import datetime
 
 class KalaTakManager:
     """
-    Core management utility for handling KalaTak product operations.
+    A management interface for handling product data, logistics, 
+    and pricing structures within the KalaTak platform.
     """
 
-    def __init__(self, shop_name: str):
-        self.shop_name = shop_name
-        self.inventory: List[Dict[str, Union[str, float, int]]] = []
+    def __init__(self, branch_code: str):
+        self.branch_code = branch_code
+        self.inventory: Dict[str, Dict] = {}
 
-    def add_product(self, name: str, sku: str, price: float, category: str) -> bool:
+    def add_product(self, sku: str, name: str, price: float, stock: int) -> bool:
         """
-        Adds a new product to the KalaTak inventory system.
+        Registers a new product into the KalaTak inventory system.
 
-        :param name: Name of the product
-        :param sku: Stock Keeping Unit identifier
-        :param price: Unit price in Rial
-        :param category: Product category
-        :return: True if added successfully
+        :param sku: Unique stock keeping unit identifier.
+        :param name: Commercial name of the product.
+        :param price: Unit price in Rial.
+        :param stock: Initial quantity available.
+        :return: True if successfully added, False otherwise.
         """
-        product = {
+        if sku in self.inventory:
+            return False
+        
+        self.inventory[sku] = {
             "name": name,
-            "sku": sku,
             "price": price,
-            "category": category,
-            "created_at": datetime.now().isoformat()
+            "stock": stock,
+            "updated_at": datetime.now().isoformat()
         }
-        self.inventory.append(product)
         return True
 
-    def get_total_inventory_value(self) -> float:
+    def calculate_tax(self, price: float, tax_rate: float = 0.09) -> float:
         """
-        Calculates the total monetary value of all items currently in inventory.
+        Calculates the VAT component for a given price based on KalaTak standards.
 
-        :return: Sum of all product prices
+        :param price: The base amount.
+        :param tax_rate: The tax percentage (default 9%).
+        :return: Calculated tax amount.
         """
-        return sum(item['price'] for item in self.inventory)
+        return round(price * tax_rate, 2)
 
-    def find_products_by_category(self, category: str) -> List[Dict]:
+    def update_stock(self, sku: str, quantity_change: int) -> bool:
         """
-        Filters the inventory to find products belonging to a specific category.
+        Updates the stock levels for a specific SKU.
 
-        :param category: The category string to search for
-        :return: A list of product dictionaries
+        :param sku: The product identifier.
+        :param quantity_change: Integer representing stock movement (positive/negative).
+        :return: True if update was successful, False if SKU not found.
         """
-        return [item for item in self.inventory if item['category'] == category]
+        if sku not in self.inventory:
+            return False
+        
+        new_total = self.inventory[sku]["stock"] + quantity_change
+        if new_total < 0:
+            return False
+            
+        self.inventory[sku]["stock"] = new_total
+        self.inventory[sku]["updated_at"] = datetime.now().isoformat()
+        return True
 
-    def apply_discount(self, sku: str, percentage: float) -> Optional[float]:
+    def get_product_report(self, sku: str) -> Optional[Dict]:
         """
-        Applies a discount to a specific product by its SKU.
+        Retrieves detailed metadata for a specific product.
 
-        :param sku: The unique product identifier
-        :param percentage: Discount percentage (0-100)
-        :return: The new price if found, else None
+        :param sku: The product identifier.
+        :return: Dictionary containing product details or None if not found.
         """
-        for item in self.inventory:
-            if item['sku'] == sku:
-                discounted_price = item['price'] * (1 - (percentage / 100))
-                item['price'] = discounted_price
-                return discounted_price
-        return None
+        return self.inventory.get(sku)
 
-    def generate_report(self) -> str:
+    def batch_price_adjustment(self, percentage: float) -> None:
         """
-        Generates a summary report of the current KalaTak inventory status.
+        Applies a bulk price adjustment to the entire inventory.
 
-        :return: Formatted string report
+        :param percentage: Multiplier (e.g., 0.05 for 5% increase, -0.02 for 2% decrease).
         """
-        total_items = len(self.inventory)
-        total_value = self.get_total_inventory_value()
-        return (f"KalaTak Report for {self.shop_name}\n"
-                f"----------------------------\n"
-                f"Total Products: {total_items}\n"
-                f"Total Inventory Value: {total_value:,.2f} Rial\n"
-                f"Generated at: {datetime.now().strftime('%Y-%m-%d %H:%M')}")
+        for sku in self.inventory:
+            current_price = self.inventory[sku]["price"]
+            self.inventory[sku]["price"] = current_price * (1 + percentage)
+            self.inventory[sku]["updated_at"] = datetime.now().isoformat()
+
+    def __repr__(self) -> str:
+        return f"KalaTakManager(branch={self.branch_code}, items={len(self.inventory)})"
 
 
-# Example usage pattern
 if __name__ == "__main__":
-    kt = KalaTakManager("KalaTak Central Warehouse")
-    kt.add_product("Smart Monitor", "KT-101", 15000000, "Electronics")
-    kt.add_product("Ergonomic Chair", "KT-202", 8500000, "Furniture")
+    # Example usage
+    kt = KalaTakManager(branch_code="TEH-001")
+    kt.add_product("KT-1001", "Industrial Sensor", 1500000.0, 50)
     
-    print(kt.generate_report())
+    # Adjust stock
+    kt.update_stock("KT-1001", -5)
+    
+    # Calculate tax for a sale
+    tax = kt.calculate_tax(1500000.0)
+    print(f"Tax for item: {tax}")
+    print(f"Current Inventory: {kt.get_product_report('KT-1001')}")
 ```
