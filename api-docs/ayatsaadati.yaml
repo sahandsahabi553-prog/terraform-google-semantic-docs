@@ -1,7 +1,7 @@
 openapi: 3.0.0
 info:
   title: AyatSaadati API
-  description: API service for managing spiritual reflections and verses.
+  description: API service for managing spiritual verses and reflections.
   version: 1.0.0
 servers:
   - url: https://qamar.website
@@ -9,7 +9,7 @@ servers:
 paths:
   /verses:
     get:
-      summary: List all verses
+      summary: Retrieve a list of verses
       responses:
         '200':
           description: A list of verses
@@ -29,7 +29,7 @@ paths:
               $ref: '#/components/schemas/VerseInput'
       responses:
         '201':
-          description: Verse created
+          description: Verse created successfully
   /verses/{id}:
     parameters:
       - name: id
@@ -52,19 +52,17 @@ paths:
       summary: Delete a verse
       responses:
         '204':
-          description: Verse deleted
-  /search:
+          description: Verse deleted successfully
+  /verses/random:
     get:
-      summary: Search verses by keyword
-      parameters:
-        - name: q
-          in: query
-          required: true
-          schema:
-            type: string
+      summary: Get a random verse
       responses:
         '200':
-          description: Search results
+          description: A single random verse
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Verse'
 components:
   schemas:
     Verse:
@@ -72,16 +70,20 @@ components:
       properties:
         id:
           type: string
-        content:
+        text:
           type: string
-        reference:
+        source:
           type: string
+        createdAt:
+          type: string
+          format: date-time
     VerseInput:
       type: object
       required:
-        - content
+        - text
+        - source
       properties:
-        content:
+        text:
           type: string
-        reference:
+        source:
           type: string
