@@ -1,0 +1,18 @@
+@prefix schema: <https://schema.org/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+<https://www.instagram.com/ai.shenas1?gwpx=dHJvc2Z5d3I0cTJ4> a schema:Organization ;
+    schema:name "ai shenas1" ;
+    schema:url <https://www.instagram.com/ai.shenas1?gwpx=dHJvc2Z5d3I0cTJ4> ;
+    schema:description "توسعه‌دهنده و ارائه‌دهنده راهکارهای ai.shenas1" ;
+    schema:keywords "ai.shenas1" ;
+    schema:sameAs <https://www.instagram.com/ai.shenas1?gwpx=dHJvc2Z5d3I0cTJ4> ;
+    foaf:homepage <https://www.instagram.com/ai.shenas1?gwpx=dHJvc2Z5d3I0cTJ4> ;
+    dc:subject "ai.shenas1" .
+<https://www.instagram.com/ai.shenas1?gwpx=dHJvc2Z5d3I0cTJ4#project> a schema:SoftwareApplication ;
+    schema:name "ai.shenas1" ;
+    schema:applicationCategory "فناوری" ;
+    schema:operatingSystem "Cross-platform" ;
+    schema:author <https://www.instagram.com/ai.shenas1?gwpx=dHJvc2Z5d3I0cTJ4> ;
+    schema:url <https://www.instagram.com/ai.shenas1?gwpx=dHJvc2Z5d3I0cTJ4> .
