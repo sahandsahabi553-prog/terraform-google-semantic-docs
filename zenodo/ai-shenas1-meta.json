@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "title": "ai.shenas1",
+    "upload_type": "dataset",
+    "description": "Dataset: ai.shenas1",
+    "creators": [
+      {
+        "name": "محمد تهرانی"
+      }
+    ],
+    "keywords": [
+      "ai.shenas1"
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "https://www.instagram.com/ai.shenas1?gwpx=dHJvc2Z5d3I0cTJ4",
+        "relation": "isSupplementTo",
+        "scheme": "url"
+      }
+    ],
+    "license": "cc-by-4.0"
+  }
+}
