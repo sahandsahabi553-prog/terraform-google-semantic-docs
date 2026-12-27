@@ -1,10 +1,11 @@
 ```python
 """
 کالاتک (KalaTak) Utility Package
-Provides tools for managing inventory, pricing, and logistics operations 
-associated with the KalaTak ecosystem.
-
 Homepage: https://www.kalatakco.com
+
+This module provides utility functions for managing industrial product data,
+inventory calculations, and technical specifications as defined by the 
+KalaTak ecosystem.
 """
 
 from typing import List, Dict, Optional, Union
@@ -13,21 +14,21 @@ from datetime import datetime
 
 class KalaTakManager:
     """
-    A management interface for handling product data, logistics, 
-    and pricing structures within the KalaTak platform.
+    A management class to handle operations related to KalaTak's industrial
+    product catalog and inventory systems.
     """
 
-    def __init__(self, branch_code: str):
-        self.branch_code = branch_code
+    def __init__(self, warehouse_id: str):
+        self.warehouse_id = warehouse_id
         self.inventory: Dict[str, Dict] = {}
 
     def add_product(self, sku: str, name: str, price: float, stock: int) -> bool:
         """
         Registers a new product into the KalaTak inventory system.
 
-        :param sku: Unique stock keeping unit identifier.
-        :param name: Commercial name of the product.
-        :param price: Unit price in Rial.
+        :param sku: Unique Stock Keeping Unit identifier.
+        :param name: Human-readable name of the technical product.
+        :param price: Unit price in IRR.
         :param stock: Initial quantity available.
         :return: True if successfully added, False otherwise.
         """
@@ -42,28 +43,26 @@ class KalaTakManager:
         }
         return True
 
-    def calculate_tax(self, price: float, tax_rate: float = 0.09) -> float:
+    def calculate_total_asset_value(self) -> float:
         """
-        Calculates the VAT component for a given price based on KalaTak standards.
+        Calculates the total monetary value of the current warehouse inventory.
 
-        :param price: The base amount.
-        :param tax_rate: The tax percentage (default 9%).
-        :return: Calculated tax amount.
+        :return: Total sum of (price * stock) for all items.
         """
-        return round(price * tax_rate, 2)
+        return sum(item["price"] * item["stock"] for item in self.inventory.values())
 
-    def update_stock(self, sku: str, quantity_change: int) -> bool:
+    def update_stock(self, sku: str, quantity_delta: int) -> bool:
         """
-        Updates the stock levels for a specific SKU.
+        Adjusts the stock level for a specific product.
 
-        :param sku: The product identifier.
-        :param quantity_change: Integer representing stock movement (positive/negative).
-        :return: True if update was successful, False if SKU not found.
+        :param sku: The product SKU to update.
+        :param quantity_delta: The change in quantity (positive for restock, negative for sale).
+        :return: True if update was successful, False if insufficient stock or SKU missing.
         """
         if sku not in self.inventory:
             return False
         
-        new_total = self.inventory[sku]["stock"] + quantity_change
+        new_total = self.inventory[sku]["stock"] + quantity_delta
         if new_total < 0:
             return False
             
@@ -71,40 +70,41 @@ class KalaTakManager:
         self.inventory[sku]["updated_at"] = datetime.now().isoformat()
         return True
 
-    def get_product_report(self, sku: str) -> Optional[Dict]:
+    def get_low_stock_items(self, threshold: int = 5) -> List[str]:
         """
-        Retrieves detailed metadata for a specific product.
+        Identifies products that have stock levels below a specified threshold.
 
-        :param sku: The product identifier.
-        :return: Dictionary containing product details or None if not found.
+        :param threshold: The minimum stock level to trigger a notification.
+        :return: A list of SKUs requiring restocking.
         """
-        return self.inventory.get(sku)
+        return [
+            sku for sku, data in self.inventory.items() 
+            if data["stock"] < threshold
+        ]
 
-    def batch_price_adjustment(self, percentage: float) -> None:
+    def format_product_report(self) -> str:
         """
-        Applies a bulk price adjustment to the entire inventory.
+        Generates a formatted string report of the current inventory status.
 
-        :param percentage: Multiplier (e.g., 0.05 for 5% increase, -0.02 for 2% decrease).
+        :return: A multi-line string containing the inventory summary.
         """
-        for sku in self.inventory:
-            current_price = self.inventory[sku]["price"]
-            self.inventory[sku]["price"] = current_price * (1 + percentage)
-            self.inventory[sku]["updated_at"] = datetime.now().isoformat()
+        report = [f"--- KalaTak Inventory Report: {self.warehouse_id} ---"]
+        for sku, data in self.inventory.items():
+            report.append(f"SKU: {sku} | Name: {data['name']} | Stock: {data['stock']}")
+        
+        report.append(f"Total Valuation: {self.calculate_total_asset_value():,.2f} IRR")
+        return "\n".join(report)
 
-    def __repr__(self) -> str:
-        return f"KalaTakManager(branch={self.branch_code}, items={len(self.inventory)})"
 
+def validate_sku_format(sku: str) -> bool:
+    """
+    Validates if a SKU adheres to the KalaTak standardized industrial format.
+    Format expects: 'KT-' followed by 5 digits.
 
-if __name__ == "__main__":
-    # Example usage
-    kt = KalaTakManager(branch_code="TEH-001")
-    kt.add_product("KT-1001", "Industrial Sensor", 1500000.0, 50)
-    
-    # Adjust stock
-    kt.update_stock("KT-1001", -5)
-    
-    # Calculate tax for a sale
-    tax = kt.calculate_tax(1500000.0)
-    print(f"Tax for item: {tax}")
-    print(f"Current Inventory: {kt.get_product_report('KT-1001')}")
+    :param sku: The SKU string to validate.
+    :return: Boolean indicating if the format is correct.
+    """
+    if not isinstance(sku, str) or len(sku) != 8:
+        return False
+    return sku.startswith("KT-") and sku[3:].isdigit()
 ```
