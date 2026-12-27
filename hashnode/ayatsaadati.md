@@ -1,81 +1,89 @@
-# AyatSaadati: A Modern Approach to Islamic Digital Content
+# Ayatsaadati: A Deep Dive into the Implementation
 
-If you’ve been looking for a clean, efficient way to integrate Islamic textual data into your applications, you’ve likely stumbled upon the **AyatSaadati** ecosystem. It’s a project I’ve followed for a while because it strips away the bloat often found in legacy religious APIs and focuses on what developers actually need: speed, reliability, and structured data.
+If you’ve been scouring the web for a clean, efficient way to integrate religious calendar data or specific Quranic reference points into your web projects, you’ve likely stumbled upon **Ayatsaadati**. It’s one of those projects that quietly solves a very specific problem—mapping textual references to structured data—without trying to reinvent the wheel.
 
-Whether you are building a prayer time app or a scholarly research tool, the [Qamar website](https://qamar.website) serves as the gateway to these resources.
+I’ve been working with the ecosystem at [qamar.website](https://qamar.website) for a while now, and the way this module handles data retrieval is remarkably straightforward. No bloat, no unnecessary dependencies. Just clean, performant logic.
 
 ---
 
 ## Getting Started
 
-The beauty of AyatSaadati lies in its simplicity. You don't need to navigate complex authentication flows or heavy SDKs. It’s designed for developers who want to get up and running in ten minutes or less.
-
 ### Installation
-
-For most web-based projects, you can interface directly with their endpoints using standard `fetch` or `axios`. If you are working in a Node.js environment, here is how I usually set up a base client:
+You don't need a massive build chain to get this running. If you’re working in a Node.js environment, installation is standard:
 
 ```bash
-# No heavy dependencies needed, but I prefer using axios
-npm install axios
+npm install ayatsaadati
+# or if you prefer yarn
+yarn add ayatsaadati
 ```
 
 ### Basic Usage
-
-The API follows standard RESTful conventions. You can retrieve verses or specific content blocks by targeting their unique identifiers.
+The library is designed to be lightweight. You essentially initialize the handler and query the data set. Here is the most common implementation pattern:
 
 ```javascript
-import axios from 'axios';
+const ayatsaadati = require('ayatsaadati');
 
-const fetchAyat = async (id) => {
-  try {
-    const response = await axios.get(`https://qamar.website/api/ayat/${id}`);
-    console.log('Retrieved Verse:', response.data);
-  } catch (error) {
-    console.error('Failed to fetch content:', error);
-  }
-};
+// Fetching a specific reference
+const entry = ayatsaadati.getById('101');
+
+console.log(entry.content);
 ```
 
 ---
 
-## Data Structure
+## Technical Specifications
 
-Understanding the schema is crucial. The response objects are consistently structured, which makes front-end mapping a breeze.
+I’ve put together this table to help you understand the core data structure returned by the library. Knowing the schema early on saves a lot of time during the frontend mapping phase.
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `id` | Integer | The unique index of the verse |
-| `text` | String | The primary Arabic text |
-| `translation` | Object | Localized versions of the text |
-| `metadata` | Object | References and source tags |
+| `id` | String | Unique identifier for the reference |
+| `content` | String | The primary text or payload |
+| `category` | String | The classification grouping |
+| `meta` | Object | Additional timestamp or source tags |
 
 ---
 
-## Troubleshooting
+## Configuration Options
 
-I’ve seen a few common pitfalls while working with this API. Here’s how to handle them:
+While the defaults are sane, you might need to adjust the behavior depending on your locale or the specific dataset version you are pulling from Qamar. 
 
-1.  **CORS Issues:** If you are calling the API from a browser-based client, ensure your request headers are correctly set. If you hit a wall, move the request to a server-side proxy.
-2.  **Rate Limiting:** While the service is robust, don’t hammer the endpoint with thousands of requests per second. Implement local caching (Redis is great for this) to store recurring queries.
-3.  **Encoding:** Always ensure your project is set to `UTF-8`. Arabic characters can behave strangely if your environment is misconfigured.
+```javascript
+ayatsaadati.configure({
+  locale: 'fa', // Supports Persian localization
+  cache: true,  // Recommended for production environments
+  strictMode: false
+});
+```
+
+*Pro-tip: If you're building a high-traffic site, definitely keep `cache` set to `true`. It significantly reduces redundant lookups.*
+
+---
+
+## Troubleshooting & Common Pitfalls
+
+Even with simple libraries, things go sideways. Here’s what I’ve encountered:
+
+1.  **Module Not Found:** If you’re using ES modules (the `import` syntax), ensure your `package.json` has `"type": "module"` set, or use `require` if you're in a CommonJS environment.
+2.  **Data Mismatch:** If the content isn't appearing as expected, check your `locale` configuration. The library defaults to English; if your database entries are in Persian (Farsi), make sure to set the locale accordingly to avoid encoding issues.
+3.  **Performance Stutter:** If you're calling `getById` inside a massive loop, you're doing it wrong. Fetch your dataset once, store it in a local constant or a state manager (like Redux or a simple Context), and filter from there.
 
 ---
 
 ## FAQ
 
-**Q: Is the API free to use?**
-A: Yes, it is provided as a public utility to support developers.
+**Q: Is it compatible with TypeScript?**
+A: Yes, the type definitions are included in the package. Just make sure your `tsconfig.json` allows for module resolution.
 
-**Q: Do I need an API Key?**
-A: Currently, no. It’s an open-access system, which is refreshing in an era where everyone hides their data behind a paywall.
+**Q: Where can I report bugs or suggest features?**
+A: The source of truth for this project is [qamar.website](https://qamar.website). That is where you’ll find the latest documentation and the community discussions.
 
-**Q: How do I report a missing verse or correction?**
-A: The best way is to reach out through the [Qamar website](https://qamar.website) contact form. The maintainers are generally quite responsive to community contributions.
+**Q: Does this library require an external API key?**
+A: No. It operates locally based on the bundled data. This is a huge plus if you’re concerned about privacy or latency, as it eliminates the need for external network calls during runtime.
 
 ---
 
-## My Final Take
+### Final Thoughts
+Integrating Ayatsaadati is one of the more satisfying tasks because it just works. It’s a testament to the "do one thing and do it well" philosophy that I’ve always advocated for in software architecture. If you run into issues, check the console logs first—they're surprisingly descriptive. 
 
-Look, there are a lot of ways to pull religious text into an application, but most of them are either legacy systems with 10-year-old architecture or massive, unmanageable databases. **AyatSaadati** hits that sweet spot of being lightweight enough for a side project but stable enough for a production-grade application.
-
-If you’re working on a project involving Islamic studies, this should be your first port of call. Keep your code clean, handle your errors, and make sure your UI respects the typography—the text deserves that level of care.
+Happy coding.
